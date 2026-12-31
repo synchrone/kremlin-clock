@@ -1,52 +1,664 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Кремлёвские Куранты</title>
-    <meta name="description" content="Новый год, куранты, часы, спасская башня, видео" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080c1a">
+    <title>Кремлёвские куранты</title>
+    <meta name="description" content="Бой курантов и гимн ровно в вашу полночь, в любом часовом поясе" />
     <meta name="keywords" content="" />
     <meta name="robots" content="index,follow" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
     <link rel="manifest" href="site.webmanifest">
-    <link href="video-js.css" rel="stylesheet" />
+    <style>
+        :root {
+            color-scheme: dark;
+            --night: #080c1a;
+            --ink: #f4ecdc;
+            --dim: #aeb2c8;
+            --gold: #e3b55a;
+            --gold-bright: #f6dc9a;
+            --red: #dd3b33;
+            --panel: rgba(255, 255, 255, .045);
+            --line: rgba(227, 181, 90, .28);
+            --radius: 18px;
+            --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background:
+                radial-gradient(1px 1px at 24px 36px, rgba(255, 255, 255, .7), transparent 100%),
+                radial-gradient(1px 1px at 142px 88px, rgba(255, 255, 255, .5), transparent 100%),
+                radial-gradient(1.5px 1.5px at 208px 172px, rgba(246, 220, 154, .6), transparent 100%),
+                radial-gradient(1px 1px at 76px 214px, rgba(255, 255, 255, .4), transparent 100%),
+                radial-gradient(1px 1px at 262px 30px, rgba(255, 255, 255, .45), transparent 100%),
+                radial-gradient(90rem 38rem at 50% -12rem, #1d2a5e 0%, transparent 70%),
+                var(--night);
+            background-size: 290px 260px, 290px 260px, 290px 260px, 290px 260px, 290px 260px, auto, auto;
+            color: var(--ink);
+            font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .page {
+            display: flex;
+            flex-direction: column;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding:
+                max(1rem, env(safe-area-inset-top))
+                max(1rem, env(safe-area-inset-right))
+                max(1.5rem, env(safe-area-inset-bottom))
+                max(1rem, env(safe-area-inset-left));
+        }
+
+        .masthead {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: .25rem 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .masthead h1 {
+            margin: 0;
+            font: 600 clamp(1.6rem, 5.2vw, 2.8rem)/1.1 var(--serif);
+            letter-spacing: .01em;
+            color: var(--gold-bright);
+        }
+
+        .masthead h1::before {
+            content: "★";
+            margin-right: .4em;
+            color: var(--red);
+            text-shadow: 0 0 18px rgba(221, 59, 51, .85);
+        }
+
+        .lead {
+            grid-column: 1 / -1;
+            margin: 0;
+            max-width: 46rem;
+            color: var(--dim);
+            font-size: clamp(1rem, 2.4vw, 1.15rem);
+        }
+
+        .languages {
+            display: flex;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .languages button {
+            appearance: none;
+            min-width: 44px;
+            min-height: 40px;
+            padding: 0 .7rem;
+            border: 0;
+            background: transparent;
+            color: var(--dim);
+            font: 600 .8rem/1 inherit;
+            letter-spacing: .08em;
+            cursor: pointer;
+        }
+
+        .languages button[aria-pressed="true"] {
+            background: var(--line);
+            color: var(--gold-bright);
+        }
+
+        .stage {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .screen {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius);
+            background: #000;
+            box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px #000;
+            cursor: pointer;
+        }
+
+        .screen video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+
+        .screen:fullscreen {
+            display: grid;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .screen:fullscreen video {
+            height: 100%;
+            aspect-ratio: auto;
+        }
+
+        .console {
+            display: grid;
+            gap: 1rem;
+            align-content: start;
+        }
+
+        .card {
+            padding: 1.1rem 1.25rem;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: var(--radius);
+            background: var(--panel);
+        }
+
+        .countdown {
+            display: grid;
+            align-content: center;
+            container-type: inline-size;
+            text-align: center;
+        }
+
+        .countdown p { margin: 0; }
+
+        .label {
+            color: var(--dim);
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .days {
+            margin-top: .35rem;
+            color: var(--gold);
+            font: 600 1.25rem/1.2 var(--serif);
+        }
+
+        .days:empty { display: none; }
+
+        .digits {
+            color: var(--gold-bright);
+            font-size: clamp(2.6rem, 15vw, 5.5rem);
+            font-size: clamp(2.6rem, 21cqw, 5.5rem);
+            font-weight: 300;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .02em;
+            text-shadow: 0 0 28px rgba(227, 181, 90, .35);
+        }
+
+        .greeting {
+            display: none;
+            padding: .5rem 0;
+            color: var(--gold-bright);
+            font: 600 clamp(1.8rem, 8vw, 2.6rem)/1.15 var(--serif);
+            text-shadow: 0 0 28px rgba(227, 181, 90, .35);
+        }
+
+        body[data-phase="newyear"] .greeting { display: block; }
+        body[data-phase="newyear"] .label,
+        body[data-phase="newyear"] .days,
+        body[data-phase="newyear"] .digits { display: none; }
+
+        .device {
+            margin-top: .4rem;
+            color: var(--dim);
+            font-size: .85rem;
+            font-variant-numeric: tabular-nums;
+            white-space: pre-line;
+        }
+
+        .sound-head {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: .9rem;
+            align-items: center;
+        }
+
+        .badge {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--line);
+            color: var(--gold-bright);
+        }
+
+        .badge svg { width: 26px; height: 26px; }
+        .sound[data-state="on"] .icon-off,
+        .sound:not([data-state="on"]) .icon-on { display: none; }
+
+        .sound h2 {
+            margin: 0;
+            font: 600 1.15rem/1.25 var(--serif);
+            color: var(--ink);
+        }
+
+        .sound p {
+            margin: .7rem 0 0;
+            color: var(--dim);
+            font-size: .95rem;
+        }
+
+        .sound[data-state="on"] { border-color: var(--line); }
+
+        .sound p:empty { display: none; }
+
+        .sound[data-state="silent"] {
+            border-color: var(--red);
+            animation: nudge 1.6s ease-in-out infinite;
+        }
+
+        @keyframes nudge {
+            50% { box-shadow: 0 0 0 6px rgba(221, 59, 51, .18); }
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+            margin-top: 1rem;
+        }
+
+        .button {
+            appearance: none;
+            flex: 1 1 auto;
+            min-height: 48px;
+            padding: .5rem 1.15rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--ink);
+            font: 600 1rem/1.2 inherit;
+            cursor: pointer;
+        }
+
+        .button:hover { border-color: var(--gold); }
+
+        .sound:not([data-state="on"]) .primary {
+            flex-basis: 100%;
+            border-color: transparent;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+            color: #1c1404;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--gold-bright);
+            outline-offset: 3px;
+        }
+
+        [hidden] { display: none !important; }
+
+        .about {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .about h2 {
+            margin: 0 0 .5rem;
+            color: var(--gold);
+            font: 600 1.2rem/1.25 var(--serif);
+        }
+
+        .about p {
+            margin: 0;
+            color: #d9d4c7;
+        }
+
+        .footer {
+            margin-top: 1.75rem;
+            color: var(--dim);
+            font-size: .85rem;
+            text-align: center;
+        }
+
+        .footer a { color: inherit; }
+
+        @media (max-width: 639px) and (orientation: portrait) {
+            .masthead, .console { display: contents; }
+            .lead { margin-bottom: 1rem; }
+            .languages { order: 1; align-self: center; margin-top: 1.5rem; }
+            .footer { order: 2; margin-top: 1rem; }
+            .countdown { order: -1; padding-top: .8rem; padding-bottom: .8rem; }
+            .sound { display: grid; }
+            .sound p { order: 1; margin-top: 1rem; }
+        }
+
+        @media (min-width: 640px) and (max-width: 959px) and (orientation: portrait) {
+            .console { grid-template-columns: 1fr 1fr; align-items: stretch; }
+        }
+
+        @media (min-width: 960px), (orientation: landscape) and (max-height: 560px) {
+            .stage { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); align-items: start; }
+        }
+
+        @media (orientation: landscape) and (max-height: 560px) {
+            .masthead { margin-bottom: .75rem; }
+            .lead { display: none; }
+            .card { padding: .8rem 1rem; }
+            .sound p { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sound[data-state="silent"] { animation: none; }
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-    <video-js id="video" class="video-js" preload="auto" muted poster="poster.png">
+<body data-phase="countdown">
+<div class="page">
+    <header class="masthead">
+        <h1 data-i18n="title">Кремлёвские куранты</h1>
+        <nav class="languages" aria-label="Language">
+            <button type="button" data-lang="ru" lang="ru" aria-pressed="true">RU</button>
+            <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+            <button type="button" data-lang="de" lang="de" aria-pressed="false">DE</button>
+        </nav>
+        <p class="lead" data-i18n="lead">Бой курантов и гимн ровно в вашу полночь, в любом часовом поясе.</p>
+    </header>
+
+    <main class="stage">
+        <div class="screen" id="screen">
+            <video id="video" preload="auto" muted playsinline poster="poster.png">
 <!--        <source src="evergreen.mp4" type="video/mp4">-->
 <!--        <source src="evergreen.webm" type="video/webm">-->
-        <source src="evergreen/master.m3u8" type="application/x-mpegURL">
-    </video-js>
-    <p>Звук: <span id="muted">🔇</span> (лучше включить заранее)</p>
-    <p>До Нового Года (<span id="tzname"></span>): <span id="countdown"></span></p>
+                <source src="evergreen/master.m3u8" type="application/x-mpegURL">
+            </video>
+        </div>
+
+        <div class="console">
+            <section class="card countdown">
+                <p class="label" id="label">До Нового года</p>
+                <p class="days" id="days"></p>
+                <p class="digits" id="countdown" role="timer">--:--:--</p>
+                <p class="greeting" data-i18n="greeting">С Новым годом!</p>
+                <p class="device" id="device"></p>
+            </section>
+
+            <section class="card sound" id="sound" data-state="ask" aria-live="polite">
+                <div class="sound-head">
+                    <span class="badge" aria-hidden="true">
+                        <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5h3.8l5 4v-13l-5 4H3.5z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
+                        <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5h3.8l5 4v-13l-5 4H3.5z" fill="currentColor"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"/></svg>
+                    </span>
+                    <h2 id="sound-title">Включите звук заранее</h2>
+                </div>
+                <p id="sound-text">Браузер разрешает звук только после вашего нажатия. Одно касание сейчас, и в полночь куранты зазвучат сами.</p>
+                <div class="actions">
+                    <button type="button" class="button primary" id="sound-toggle">Включить звук</button>
+                    <button type="button" class="button" id="test">Проверить бой курантов</button>
+                    <button type="button" class="button" id="fullscreen" data-i18n="fullscreen">На весь экран</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <section class="about">
+        <article class="card">
+            <h2 data-i18n="whyTitle">Зачем это</h2>
+            <p data-i18n="whyText">Поднять бокал шампанского под бой курантов и услышать гимн ровно в полночь: главный новогодний ритуал. Но федеральное телевидение вещает по российскому времени, а за пределами России его не посмотреть и в интернете. Эта страница возвращает ритуал в любой часовой пояс.</p>
+        </article>
+        <article class="card">
+            <h2 data-i18n="howTitle">Как это работает</h2>
+            <p data-i18n="howText">Запись нужно запустить с точностью до секунды, чтобы куранты пробили ровно в 00:00. Страница делает это сама: видео стартует за 47 секунд до полуночи по часам вашего устройства. Откройте её заранее, включите звук и не закрывайте вкладку. В последние 30 минут она не даст экрану погаснуть. Опоздали? Видео включится с нужного места.</p>
+        </article>
+        <article class="card">
+            <h2 data-i18n="missingTitle">Чего здесь нет</h2>
+            <p data-i18n="missingText">Обращения президента. Оно каждый год новое и звучит в разное время, поэтому вырезано. Зато страница работает из года в год без изменений.</p>
+        </article>
+    </section>
+
+    <footer class="footer">
+        <a href="https://github.com/synchrone/kremlin-clock" data-i18n="source">Исходный код на GitHub</a>
+    </footer>
 </div>
 
-<script src="video.min.js"></script>
 <script>
 window.onload = (() => {
   const fps = 30;
   const ringTime = 46 + 21 / fps; //seconds + frames
   const loopTime = 32; //seconds
+  const testLead = 0.2;
+  const greetingTime = 3600;
+  const wakeTime = 1800;
+  const maxTimeout = 2 ** 31 - 1;
+  const maxSeeks = 4;
+  const startBitrate = 8e6;
+  const primeTime = 30;
+
+  const messages = {
+    ru: {
+      title: 'Кремлёвские куранты',
+      description: 'Бой курантов и гимн ровно в вашу полночь, в любом часовом поясе',
+      lead: 'Бой курантов и гимн ровно в вашу полночь, в любом часовом поясе.',
+      label: 'До Нового года',
+      rehearsalLabel: 'Репетиция: до «полуночи»',
+      greeting: 'С Новым годом!',
+      device: 'Часы устройства',
+      askTitle: 'Включите звук заранее',
+      askText: 'Браузер разрешает звук только после вашего нажатия. Одно касание сейчас, и в полночь куранты зазвучат сами.',
+      onTitle: 'Звук включён',
+      onText: 'Всё готово: видео запустится само. Проверьте громкость и не закрывайте вкладку.',
+      silentTitle: 'Видео идёт без звука',
+      silentText: 'Нажмите кнопку, чтобы включить звук.',
+      testText: 'Идёт проверка: так куранты прозвучат в полночь.',
+      soundOn: 'Включить звук',
+      soundOff: 'Выключить звук',
+      testStart: 'Проверить бой курантов',
+      testStop: 'Остановить проверку',
+      fullscreen: 'На весь экран',
+      whyTitle: 'Зачем это',
+      whyText: 'Поднять бокал шампанского под бой курантов и услышать гимн ровно в полночь: главный новогодний ритуал. Но федеральное телевидение вещает по российскому времени, а за пределами России его не посмотреть и в интернете. Эта страница возвращает ритуал в любой часовой пояс.',
+      howTitle: 'Как это работает',
+      howText: 'Запись нужно запустить с точностью до секунды, чтобы куранты пробили ровно в 00:00. Страница делает это сама: видео стартует за {lead} секунд до полуночи по часам вашего устройства. Откройте её заранее, включите звук и не закрывайте вкладку. В последние {wake} минут она не даст экрану погаснуть. Опоздали? Видео включится с нужного места.',
+      missingTitle: 'Чего здесь нет',
+      missingText: 'Обращения президента. Оно каждый год новое и звучит в разное время, поэтому вырезано. Зато страница работает из года в год без изменений.',
+      source: 'Исходный код на GitHub'
+    },
+    en: {
+      title: 'Kremlin Chimes',
+      description: 'The Kremlin chimes and the anthem, right on your own midnight, in any time zone',
+      lead: 'The Kremlin chimes and the anthem, right on your own midnight, in any time zone.',
+      label: 'Until New Year',
+      rehearsalLabel: 'Rehearsal: until “midnight”',
+      greeting: 'Happy New Year!',
+      device: 'Device clock',
+      askTitle: 'Turn the sound on ahead of time',
+      askText: 'Browsers only allow sound after you tap. One tap now, and the chimes will ring on their own at midnight.',
+      onTitle: 'Sound is on',
+      onText: 'You are all set: the video starts by itself. Check the volume and keep this tab open.',
+      silentTitle: 'The video is playing without sound',
+      silentText: 'Tap the button to turn the sound on.',
+      testText: 'Test run: this is how the chimes will sound at midnight.',
+      soundOn: 'Turn sound on',
+      soundOff: 'Mute',
+      testStart: 'Test the chimes',
+      testStop: 'Stop the test',
+      fullscreen: 'Full screen',
+      whyTitle: 'What it is for',
+      whyText: 'Clinking champagne glasses as the Kremlin clock strikes midnight, then hearing the anthem, is the heart of a Russian New Year. But federal TV airs it on Russian time, and outside Russia the broadcast is not available online either. This page brings the ritual to any time zone.',
+      howTitle: 'How it works',
+      howText: 'A recording has to be started to the second for the clock to strike at exactly 00:00. The page does that for you: the video starts {lead} seconds before midnight on your device clock. Open it ahead of time, turn the sound on and keep the tab open. For the last {wake} minutes it keeps the screen awake. Running late? The video joins at the right spot.',
+      missingTitle: 'What is missing',
+      missingText: 'The President’s address. It is different every year and airs at a different moment, so it is cut out. That keeps this page working year after year.',
+      source: 'Source code on GitHub'
+    },
+    de: {
+      title: 'Kreml-Glocken',
+      description: 'Die Kreml-Glocken und die Hymne genau zu deiner Mitternacht, in jeder Zeitzone',
+      lead: 'Die Kreml-Glocken und die Hymne genau zu deiner Mitternacht, in jeder Zeitzone.',
+      label: 'Bis Neujahr',
+      rehearsalLabel: 'Probe: bis „Mitternacht“',
+      greeting: 'Frohes neues Jahr!',
+      device: 'Geräteuhr',
+      askTitle: 'Ton rechtzeitig einschalten',
+      askText: 'Browser erlauben Ton erst nach einem Tipp. Einmal jetzt tippen, und um Mitternacht läuten die Glocken von selbst.',
+      onTitle: 'Ton ist an',
+      onText: 'Alles bereit: Das Video startet von selbst. Lautstärke prüfen und den Tab offen lassen.',
+      silentTitle: 'Das Video läuft ohne Ton',
+      silentText: 'Tippe auf den Button, um den Ton einzuschalten.',
+      testText: 'Testlauf: So klingen die Glocken um Mitternacht.',
+      soundOn: 'Ton einschalten',
+      soundOff: 'Ton ausschalten',
+      testStart: 'Glocken testen',
+      testStop: 'Test beenden',
+      fullscreen: 'Vollbild',
+      whyTitle: 'Wozu das Ganze',
+      whyText: 'Mit Sekt anstoßen, während die Kreml-Uhr Mitternacht schlägt, und danach die Hymne hören: Das ist der Kern des russischen Neujahrsfests. Das staatliche Fernsehen sendet aber nach russischer Zeit und ist außerhalb Russlands auch online nicht verfügbar. Diese Seite bringt das Ritual in jede Zeitzone.',
+      howTitle: 'So funktioniert es',
+      howText: 'Eine Aufnahme muss sekundengenau gestartet werden, damit die Uhr exakt um 00:00 schlägt. Die Seite übernimmt das: Das Video startet {lead} Sekunden vor Mitternacht nach der Uhr deines Geräts. Öffne die Seite rechtzeitig, schalte den Ton ein und lass den Tab offen. In den letzten {wake} Minuten bleibt der Bildschirm an. Zu spät dran? Das Video steigt an der richtigen Stelle ein.',
+      missingTitle: 'Was fehlt',
+      missingText: 'Die Ansprache des Präsidenten. Sie ist jedes Jahr anders und kommt zu einem anderen Zeitpunkt, deshalb ist sie herausgeschnitten. So funktioniert die Seite Jahr für Jahr unverändert.',
+      source: 'Quellcode auf GitHub'
+    }
+  };
 
   const $ = document.querySelector.bind(document);
+  const $$ = document.querySelectorAll.bind(document);
   const now = new Date();
-  const debugNewYear = window.location.hash.match(/newYear=(\d+)/);
-  const newYear = debugNewYear ? new Date(now.getTime() + parseInt(debugNewYear[1])) : new Date(now.getFullYear() + 1, 0);
-  const goTime = newYear.getTime() - now.getTime() - ringTime * 1000;
+  const debugNewYear = window.location.hash.match(/newYear=(-?\d+)/);
+  const lastNewYear = new Date(now.getFullYear(), 0);
+  const nextNewYear = now - lastNewYear < greetingTime * 1000 ? lastNewYear : new Date(now.getFullYear() + 1, 0);
+  const newYear = debugNewYear ? new Date(now.getTime() + parseInt(debugNewYear[1])) : nextNewYear;
+  const position = () => (Date.now() - newYear.getTime()) / 1000 + ringTime;
+  window.addEventListener('hashchange', () => window.location.reload());
 
-  const player = videojs('video', {
-    controlBar: {
-      playToggle: false,
-      volumePanel: {
-        inline: true
+  const video = $('#video');
+  const duration = () => video.duration || Infinity;
+  if (!video.canPlayType(video.querySelector('source').type)){
+    window.VIDEOJS_NO_DYNAMIC_STYLE = true;
+    const script = document.createElement('script');
+    script.src = 'video.min.js';
+    script.onload = () => videojs(video, {
+      children: ['mediaLoader'],
+      html5: {
+        vhs: {
+          limitRenditionByPlayerDimensions: false,
+          bandwidth: startBitrate
+        }
       }
-    },
-    userActions: {
-      doubleClick: true,
+    });
+    document.head.appendChild(script);
+  }
+
+  function storedLanguage(){
+    try { return localStorage.getItem('language'); } catch (error) { return null; }
+  }
+  function browserLanguage(){
+    return (navigator.languages || [navigator.language]).map(tag => tag.slice(0, 2).toLowerCase()).find(tag => messages[tag]);
+  }
+  let language = messages[storedLanguage()] ? storedLanguage() : browserLanguage() || 'en';
+  let zone = '';
+
+  function text(key){
+    return messages[language][key].replace('{lead}', Math.round(ringTime)).replace('{wake}', wakeTime / 60);
+  }
+
+  function zoneName(){
+    for (const timeZoneName of ['longGeneric', 'long']){
+      try {
+        return new Intl.DateTimeFormat(language, {timeZoneName}).formatToParts(new Date()).find(part => part.type === 'timeZoneName').value;
+      } catch (error) {}
     }
-  });
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  }
+
+  let testing = false;
+  let seeks = 0;
+  const $sound = $('#sound');
+  const $soundToggle = $('#sound-toggle');
+  const $test = $('#test');
+
+  function renderSound(){
+    const state = !video.muted ? 'on' : video.paused ? 'ask' : 'silent';
+    $sound.dataset.state = state;
+    $('#sound-title').textContent = text(state + 'Title');
+    $('#sound-text').textContent = testing ? text('testText') : state === 'on' && !video.paused ? '' : text(state + 'Text');
+    $soundToggle.textContent = text(video.muted ? 'soundOn' : 'soundOff');
+    $test.textContent = text(testing ? 'testStop' : 'testStart');
+  }
+
+  function setSound(on){
+    video.muted = !on;
+    renderSound();
+  }
+  function toggleMute(){
+    setSound(video.muted);
+  }
+
+  function play(){
+    video.play().catch(error => {
+      if (error.name !== 'NotAllowedError' || video.muted){ return; }
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  }
+
+  function sync(){
+    const pos = position();
+    if (pos < 0 || pos >= duration() || video.seeking){ return; }
+    if (testing){
+      testing = false;
+      renderSound();
+    }
+    if (Math.abs(video.currentTime - pos) > 0.5 && seeks < maxSeeks){
+      seeks++;
+      video.currentTime = pos;
+    }
+    if (video.paused && !video.ended){
+      play();
+    }
+  }
+
+  let primed = false;
+  let bestHeight = 0;
+  fetch(video.querySelector('source').src).then(response => response.text()).then(playlist => {
+    bestHeight = Math.max(0, ...[...playlist.matchAll(/RESOLUTION=\d+x(\d+)/g)].map(match => +match[1]));
+  }).catch(() => {});
+  function prime(){
+    if (primed || testing || !video.paused || video.readyState < 4 || position() > -primeTime){ return; }
+    if (!bestHeight || video.videoHeight >= bestHeight){ return; }
+    primed = true;
+    video.addEventListener('seeked', () => {
+      if (!testing && video.paused){ video.currentTime = 0; }
+    }, {once: true});
+    video.currentTime = primeTime;
+  }
+
+  function arm(){
+    const wait = -position() * 1000;
+    if (wait > 0){
+      setTimeout(arm, Math.min(wait, maxTimeout));
+    }else{
+      sync();
+    }
+  }
+
+  function stopTest(){
+    testing = false;
+    video.pause();
+    video.currentTime = 0;
+    renderSound();
+  }
+  function toggleTest(){
+    if (testing){ return stopTest(); }
+    testing = true;
+    setSound(true);
+    video.currentTime = ringTime - testLead;
+    play();
+  }
 
   function multiclick(once, twice, timeout = 300){
     let pending = null;
@@ -64,67 +676,102 @@ window.onload = (() => {
     }
   }
 
-  let $muted = $('#muted');
-  function toggleMute(){
-    const mute = !player.muted();
-    player.muted(mute)
-    $muted.innerHTML = mute ? '🔇' : '🔊';
+  const $screen = $('#screen');
+  function toggleFullscreen(){
+    if (document.fullscreenElement){
+      document.exitFullscreen();
+    }else if ($screen.requestFullscreen){
+      setSound(true);
+      $screen.requestFullscreen();
+    }else if (video.webkitEnterFullscreen){
+      setSound(true);
+      video.webkitEnterFullscreen();
+    }
   }
-  $muted.addEventListener('click', toggleMute)
 
-  player.on('pointerup', multiclick(
-    toggleMute,
-    () => {
-      if(player.isFullscreen()) {
-        player.exitFullscreen();
+  $soundToggle.addEventListener('click', toggleMute);
+  $test.addEventListener('click', toggleTest);
+  $('#fullscreen').addEventListener('click', toggleFullscreen);
+  $screen.addEventListener('pointerup', multiclick(toggleMute, toggleFullscreen));
+  ['volumechange', 'playing', 'pause'].forEach(type => video.addEventListener(type, renderSound));
+  video.addEventListener('canplay', sync);
+  video.addEventListener('ended', () => {
+    if (testing){ stopTest(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden){
+      seeks = 0;
+      sync();
+    }
+  });
+
+  let wakeLock = null;
+  async function keepAwake(){
+    const pos = position();
+    const wanted = !document.hidden && pos > -wakeTime && pos < duration();
+    if (wanted && !wakeLock && navigator.wakeLock){
+      wakeLock = navigator.wakeLock.request('screen').catch(() => null);
+      const lock = await wakeLock;
+      if (lock){
+        lock.addEventListener('release', () => { wakeLock = null; });
       }else{
-        player.muted(false);
-        player.requestFullscreen()
+        wakeLock = null;
       }
+    }else if (!wanted && wakeLock){
+      const lock = await wakeLock;
+      wakeLock = null;
+      if (lock){ lock.release(); }
     }
-  ));
-
-  if (goTime > 0){
-    setTimeout(() => {
-      player.currentTime(0);
-      player.play();
-    }, goTime);
-  }else{
-    player.one('seeked', () => player.play());
-    player.currentTime(Math.abs(goTime) / 1000)
   }
 
+  const $countdown = $('#countdown');
+  const $days = $('#days');
+  const $device = $('#device');
+  const pad = value => String(Math.floor(value)).padStart(2, '0');
 
-  $('#tzname').innerHTML = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const countdown = $('#countdown');
-  function formatCounter(time){
-    // Hours, minutes and seconds
-    var days = ~~(time / 86400);
-    var hrs = ~~((time % 86400) / 3600);
-    var mins = ~~((time % 3600) / 60);
-    var secs = ~~time % 60;
-
-    // Output like "1:01" or "4:03:59" or "123:03:59"
-    var ret = "";
-    if (days > 0) {
-      ret += days + " дней " + (hrs < 10 ? "0" : "");
-    }
-    if (hrs > 0) {
-      ret += hrs + ":" + (mins < 10 ? "0" : "");
-    }
-    ret += mins + ":" + (secs < 10 ? "0" : "");
-    ret += secs;
-    return ret;
+  function render(){
+    const pos = position();
+    const remaining = Math.max(0, Math.ceil((newYear.getTime() - Date.now()) / 1000));
+    const days = Math.floor(remaining / 86400);
+    document.body.dataset.phase = remaining > 0 ? 'countdown' : 'newyear';
+    $days.textContent = days > 0 ? new Intl.NumberFormat(language, {style: 'unit', unit: 'day', unitDisplay: 'long'}).format(days) : '';
+    $countdown.textContent = [remaining % 86400 / 3600, remaining % 3600 / 60, remaining % 60].map(pad).join(':');
+    $device.textContent = `${text('device')}: ${new Date().toLocaleTimeString(language)}\n${zone}`;
+    $test.hidden = pos >= 0 && pos < duration();
   }
 
-  countdown.innerHTML = formatCounter((newYear.getTime() - +new Date) / 1000);
-  setTimeout(() => {
-    const interval = setInterval(() => {
-      const remaining = (newYear.getTime() - +new Date) / 1000;
-      if(remaining <= 0){ return clearInterval(interval); }
-      countdown.innerHTML = formatCounter(remaining);
-    }, 1000);
-  }, 1000 - (+new Date) % 1000) // align seconds
+  function translate(){
+    document.documentElement.lang = language;
+    document.title = text('title');
+    $('meta[name=description]').content = text('description');
+    $$('[data-i18n]').forEach(element => { element.textContent = text(element.dataset.i18n); });
+    $$('[data-lang]').forEach(element => element.setAttribute('aria-pressed', element.dataset.lang === language));
+    $('#label').textContent = text(debugNewYear ? 'rehearsalLabel' : 'label');
+    zone = zoneName();
+    renderSound();
+    render();
+  }
+
+  $$('[data-lang]').forEach(element => element.addEventListener('click', () => {
+    language = element.dataset.lang;
+    try { localStorage.setItem('language', language); } catch (error) {}
+    translate();
+  }));
+
+  function tick(){
+    render();
+    sync();
+    prime();
+    keepAwake();
+    setTimeout(tick, 1000 - Date.now() % 1000);
+  }
+
+  if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy('mediaelement') === 'allowed'){
+    video.muted = false;
+  }
+  translate();
+  arm();
+  tick();
 });
 </script>
 </body>
